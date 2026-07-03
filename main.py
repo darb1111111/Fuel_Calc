@@ -22,12 +22,11 @@ class Petrol(BaseModel):
 
 templates = Jinja2Templates(directory="templates")
 
-
 @app.get("/")
 async def dashboard(request: Request):
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request}
+        request=request,
+        name="index.html"
     )
 
 def calculate_volume_petrol(petrol: Petrol, k: float = 0.0011):
