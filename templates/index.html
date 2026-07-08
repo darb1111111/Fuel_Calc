@@ -129,6 +129,10 @@ span{
         Рассчитать
     </button>
 
+    <button onclick="openHistory()" style="margin-top:10px;background:#334155;">
+    📜 История
+    </button>
+
     <div class="result" id="result">
         <h2>Результат</h2>
         <div class="value">
@@ -145,20 +149,31 @@ span{
 </div>
 
 <script>
+
+// Получаем UUID из localStorage
+let user_uuid = localStorage.getItem("user_uuid");
+
+// Если его нет — создаем новый
+if (!user_uuid) {
+    user_uuid = crypto.randomUUID();
+    localStorage.setItem("user_uuid", user_uuid);
+}
+
+console.log("UUID пользователя:", user_uuid);
+
 async function calculate() {
 
     const fuel = document.getElementById("fuel").value;
 
     const data = {
-        v: parseFloat(document.getElementById("v").value),
-        t1: parseFloat(document.getElementById("t1").value),
-        t2: parseFloat(document.getElementById("t2").value)
-    };
+    user_uuid: user_uuid,
+    fuel: fuel,
+    v: parseFloat(document.getElementById("v").value),
+    t1: parseFloat(document.getElementById("t1").value),
+    t2: parseFloat(document.getElementById("t2").value)
+};
 
-    const endpoint =
-        fuel === "petrol"
-        ? "/calculate_petrol"
-        : "/calculate_diesel";
+    const endpoint = "/calculate";
 
     const response = await fetch(endpoint,{
         method:"POST",
@@ -178,6 +193,11 @@ async function calculate() {
     document.getElementById("final").innerText =
         result["конечный объем"].toFixed(3) + " л";
 }
+
+function openHistory() {
+    window.location.href = "/history";
+}
+
 </script>
 
 </body>

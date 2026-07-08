@@ -3,8 +3,21 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
+from services import calculate_volume_petrol, calculate_volume_diesel, get_calculation_history
+from schemas import FuelRequest
+from db import engine, Base
+import models
+from sqlalchemy.orm import Session
+from fastapi import Depends
+from db import get_db
+from models import Calculation
+
 
 app = FastAPI()
+
+
+
+Base.metadata.create_all(bind=engine)
 
 app.add_middleware(
     CORSMiddleware,
@@ -13,11 +26,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-class Petrol(BaseModel):
-    v: float
-    t1: float
-    t2: float
 
 
 templates = Jinja2Templates(directory="templates")
@@ -29,22 +37,16 @@ async def dashboard(request: Request):
         name="index.html"
     )
 
-def calculate_volume_petrol(petrol: Petrol, k: float = 0.0011):
-    delta_v = petrol.v * k * (petrol.t1 - petrol.t2)
-    final_volume = petrol.v - delta_v
-    return {"изменение объема": delta_v, "конечный объем": final_volume}
+@app.post("/calculate")
+def calculate(data: FuelRequest, db: Session = Depends(get_db)):
 
-
-def calculate_volume_diesel(petrol: Petrol, k: float = 0.00089):
-    delta_v = petrol.v * k * (petrol.t1 - petrol.t2)
-    final_volume = petrol.v - delta_v
-    return {"изменение объема": delta_v, "конечный объем": final_volume}
-
-@app.post("/calculate_petrol")
-def calculate_petrol(petrol: Petrol):
-    return calculate_volume_petrol(petrol)
-
-@app.post("/calculate_diesel")
-def calculate_diesel(petrol: Petrol):
-    return calculate_volume_diesel(petrol)
-
+    if data.fuel == "petrol":
+        return calculate_volume_petrol(data, db)
+    else:
+        return calculate_volume_diesel(data, db)
+    
+    
+@app.get("/history/{user_uuid}")
+def get_history(user_uuid: str, db: Session = Depends(get_db)):
+    calculations = get_calculation_history(db, user_uuid)
+    return calculations
