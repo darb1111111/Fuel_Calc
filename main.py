@@ -37,6 +37,13 @@ async def dashboard(request: Request):
         name="index.html"
     )
 
+@app.get("/history")
+async def history(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="history.html"
+    )
+
 @app.post("/calculate")
 def calculate(data: FuelRequest, db: Session = Depends(get_db)):
 
@@ -45,8 +52,11 @@ def calculate(data: FuelRequest, db: Session = Depends(get_db)):
     else:
         return calculate_volume_diesel(data, db)
     
-    
-@app.get("/history/{user_uuid}")
+
+@app.get("/api/history/{user_uuid}")
 def get_history(user_uuid: str, db: Session = Depends(get_db)):
     calculations = get_calculation_history(db, user_uuid)
-    return calculations
+    return get_calculation_history(
+        db,
+        user_uuid
+    )
