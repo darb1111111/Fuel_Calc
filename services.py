@@ -3,8 +3,8 @@ from sqlalchemy.orm import Session
 from models import Calculation
 
 def calculate_volume_petrol(data: FuelRequest, db: Session, k: float = 0.0011):
-    delta_v = data.v * k * (data.t1 - data.t2)
-    final_volume = data.v - delta_v
+    delta_v = data.v * k * (data.t2 - data.t1)
+    final_volume = data.v + delta_v
     calc = Calculation(
         uuid=data.user_uuid,
         fuel=data.fuel,
@@ -25,8 +25,8 @@ def calculate_volume_petrol(data: FuelRequest, db: Session, k: float = 0.0011):
     }
 
 def calculate_volume_diesel(data: FuelRequest, db: Session, k: float = 0.00089):
-    delta_v = data.v * k * (data.t1 - data.t2)
-    final_volume = data.v - delta_v
+    delta_v = data.v * k * (data.t2 - data.t1)
+    final_volume = data.v + delta_v
 
     calc = Calculation(
         uuid=data.user_uuid,
